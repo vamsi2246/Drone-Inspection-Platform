@@ -1,0 +1,18 @@
+{
+  "body": null,
+  "resource": "/warehouses/{warehouseId}/inspections",
+  "path": "/warehouses/WH-88888888-4444-4444-4444-121212121212/inspections",
+  "httpMethod": "GET",
+  "headers": {},
+  "queryStringParameters": {
+    "limit": "10",
+    "sortOrder": "desc",
+    "status": "created"
+  },
+  "pathParameters": {
+    "warehouseId": "WH-88888888-4444-4444-4444-121212121212"
+  },
+  "requestContext": {
+    "requestId": "test-request-id"
+  }
+}

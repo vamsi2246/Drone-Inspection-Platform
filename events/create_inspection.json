@@ -1,0 +1,14 @@
+{
+  "body": "{\"warehouseId\": \"WH-88888888-4444-4444-4444-121212121212\", \"droneId\": \"DRN-99999999-4444-4444-4444-121212121212\", \"title\": \"Roof Inspection\", \"description\": \"Checking roof damages\"}",
+  "resource": "/inspections",
+  "path": "/inspections",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "queryStringParameters": null,
+  "pathParameters": null,
+  "requestContext": {
+    "requestId": "test-request-id"
+  }
+}

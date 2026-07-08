@@ -1,0 +1,459 @@
+{
+  "info": {
+    "_postman_id": "d09618c7-43fb-464a-9ef8-e047535b7194",
+    "name": "Drone Inspection SaaS Platform API",
+    "description": "API Gateway Endpoints for managing Warehouses, Drones, Inspections, and S3 pre-signed upload URLs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Service health check completed\",\n  \"data\": {\n    \"status\": \"healthy\",\n    \"environment\": \"development\",\n    \"region\": \"us-east-1\",\n    \"database\": {\n      \"table_name\": \"DroneInspectionTable-development\",\n      \"status\": \"ACTIVE\"\n    },\n    \"storage\": {\n      \"bucket_name\": \"drone-inspection-images-123456789012-us-east-1\"\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Swagger OpenAPI Spec",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/swagger",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "swagger"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/swagger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "swagger"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"OpenAPI spec retrieved successfully\",\n  \"data\": {\n    \"openapi\": \"3.0.0\",\n    \"info\": {\n      \"title\": \"Drone Inspection Platform API\",\n      \"version\": \"1.0.0\"\n    },\n    \"paths\": {}\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create Inspection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"warehouseId\": \"warehouse-1\",\n  \"droneId\": \"drone-3\",\n  \"title\": \"Roof Inspection\",\n  \"description\": \"Checking roof damages\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/inspections",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "inspections"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warehouseId\": \"warehouse-1\",\n  \"droneId\": \"drone-3\",\n  \"title\": \"Roof Inspection\",\n  \"description\": \"Checking roof damages\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspections"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Inspection created successfully\",\n  \"data\": {\n    \"inspectionId\": \"INS-d09618c7-43fb-464a-9ef8-e047535b7194\",\n    \"status\": \"created\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "List Inspections by Warehouse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/warehouses/warehouse-1/inspections?limit=10&sortOrder=asc&status=created",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "warehouses",
+            "warehouse-1",
+            "inspections"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "sortOrder",
+              "value": "asc"
+            },
+            {
+              "key": "status",
+              "value": "created"
+            },
+            {
+              "key": "nextToken",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/warehouses/warehouse-1/inspections?limit=10&sortOrder=asc&status=created",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "warehouses",
+                "warehouse-1",
+                "inspections"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                },
+                {
+                  "key": "status",
+                  "value": "created"
+                }
+              ]
+            },
+            "status": "OK",
+            "code": 200,
+            "body": "{\n  \"success\": true,\n  \"message\": \"Warehouse inspections retrieved successfully\",\n  \"data\": {\n    \"inspections\": [\n      {\n        \"inspectionId\": \"INS-d09618c7-43fb-464a-9ef8-e047535b7194\",\n        \"warehouseId\": \"warehouse-1\",\n        \"droneId\": \"drone-3\",\n        \"title\": \"Roof Inspection\",\n        \"description\": \"Checking roof damages\",\n        \"status\": \"created\",\n        \"createdAt\": \"2026-07-07T23:00:00Z\",\n        \"updatedAt\": \"2026-07-07T23:00:00Z\"\n      }\n    ],\n    \"nextToken\": \"ZXhjbHVzaXZlX3N0YXJ0X2tleV9leGFtcGxl\"\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Inspections by Drone",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/drones/drone-3/inspections?limit=10&sortOrder=asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "drones",
+            "drone-3",
+            "inspections"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "sortOrder",
+              "value": "asc"
+            },
+            {
+              "key": "status",
+              "value": "created",
+              "disabled": true
+            },
+            {
+              "key": "nextToken",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/drones/drone-3/inspections?limit=10&sortOrder=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drones",
+                "drone-3",
+                "inspections"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc"
+                }
+              ]
+            },
+            "status": "OK",
+            "code": 200,
+            "body": "{\n  \"success\": true,\n  \"message\": \"Drone inspections retrieved successfully\",\n  \"data\": {\n    \"inspections\": [\n      {\n        \"inspectionId\": \"INS-d09618c7-43fb-464a-9ef8-e047535b7194\",\n        \"warehouseId\": \"warehouse-1\",\n        \"droneId\": \"drone-3\",\n        \"title\": \"Roof Inspection\",\n        \"description\": \"Checking roof damages\",\n        \"status\": \"created\",\n        \"createdAt\": \"2026-07-07T23:00:00Z\",\n        \"updatedAt\": \"2026-07-07T23:00:00Z\"\n      }\n    ],\n    \"nextToken\": null\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generate S3 Upload URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contentType\": \"image/png\",\n  \"fileName\": \"roof_crack.png\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/inspections/INS-d09618c7-43fb-464a-9ef8-e047535b7194/upload-url",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "inspections",
+            "INS-d09618c7-43fb-464a-9ef8-e047535b7194",
+            "upload-url"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"image/png\",\n  \"fileName\": \"roof_crack.png\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inspections/INS-d09618c7-43fb-464a-9ef8-e047535b7194/upload-url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspections",
+                "INS-d09618c7-43fb-464a-9ef8-e047535b7194",
+                "upload-url"
+              ]
+            },
+            "status": "OK",
+            "code": 200,
+            "body": "{\n  \"success\": true,\n  \"message\": \"Pre-signed upload URL generated successfully\",\n  \"data\": {\n    \"uploadUrl\": \"https://drone-inspection-images-123456789012-us-east-1.s3.amazonaws.com/images/INS-d09618c7-43fb-464a-9ef8-e047535b7194/IMG-abc1234-5678.png?AWSAccessKeyId=...\",\n    \"key\": \"images/INS-d09618c7-43fb-464a-9ef8-e047535b7194/IMG-abc1234-5678.png\",\n    \"imageId\": \"IMG-abc1234-5678\"\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Images Metadata",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/inspections/INS-d09618c7-43fb-464a-9ef8-e047535b7194/images?limit=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "inspections",
+            "INS-d09618c7-43fb-464a-9ef8-e047535b7194",
+            "images"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "nextToken",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/inspections/INS-d09618c7-43fb-464a-9ef8-e047535b7194/images?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inspections",
+                "INS-d09618c7-43fb-464a-9ef8-e047535b7194",
+                "images"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "status": "OK",
+            "code": 200,
+            "body": "{\n  \"success\": true,\n  \"message\": \"Inspection images retrieved successfully\",\n  \"data\": {\n    \"images\": [\n      {\n        \"imageId\": \"IMG-abc1234-5678\",\n        \"inspectionId\": \"INS-d09618c7-43fb-464a-9ef8-e047535b7194\",\n        \"bucket\": \"drone-inspection-images-123456789012-us-east-1\",\n        \"key\": \"images/INS-d09618c7-43fb-464a-9ef8-e047535b7194/IMG-abc1234-5678.png\",\n        \"contentType\": \"image/png\",\n        \"createdAt\": \"2026-07-07T23:05:00Z\"\n      }\n    ],\n    \"nextToken\": null\n  }\n}"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://xxxxx.execute-api.us-east-1.amazonaws.com/development",
+      "type": "string"
+    }
+  ]
+}

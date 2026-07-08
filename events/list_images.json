@@ -1,0 +1,16 @@
+{
+  "body": null,
+  "resource": "/inspections/{inspectionId}/images",
+  "path": "/inspections/INS-11111111-2222-3333-4444-555555555555/images",
+  "httpMethod": "GET",
+  "headers": {},
+  "queryStringParameters": {
+    "limit": "10"
+  },
+  "pathParameters": {
+    "inspectionId": "INS-11111111-2222-3333-4444-555555555555"
+  },
+  "requestContext": {
+    "requestId": "test-request-id"
+  }
+}

@@ -1,0 +1,224 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Drone Inspection Platform Backend Service.
+  Includes API Gateway, Lambda functions, DynamoDB Single Table, S3 image bucket, and IAM Roles.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: development
+    AllowedValues:
+      - development
+      - staging
+      - production
+    Description: Environment stage for deployment.
+
+  LogLevel:
+    Type: String
+    Default: INFO
+    AllowedValues:
+      - DEBUG
+      - INFO
+      - WARNING
+      - ERROR
+    Description: Log level configuration for Python logger.
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 30
+    MemorySize: 256
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+        LOG_LEVEL: !Ref LogLevel
+        DYNAMODB_TABLE_NAME: !Ref DroneInspectionTable
+        S3_BUCKET_NAME: !Ref S3ImageBucket
+        S3_PRESIGNED_URL_EXPIRY: "600"
+        DEFAULT_PAGE_SIZE: "20"
+        MAX_PAGE_SIZE: "100"
+
+Resources:
+  # --- S3 Bucket for Inspection Images ---
+  S3ImageBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "drone-inspection-images-${AWS::AccountId}-${AWS::Region}"
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - PUT
+              - GET
+              - POST
+            AllowedOrigins:
+              - "*"
+            MaxAge: 3000
+
+  # --- DynamoDB Single Table ---
+  DroneInspectionTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "DroneInspectionTable-${Environment}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # --- Rest API Gateway ---
+  DroneInspectionApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref Environment
+      Cors:
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+        AllowOrigin: "'*'"
+        MaxAge: "'600'"
+
+  # --- Lambda Functions ---
+  HealthCheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.health_check.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref DroneInspectionTable
+      Events:
+        GetHealth:
+          Type: Api
+          Properties:
+            Path: /health
+            Method: get
+            RestApiId: !Ref DroneInspectionApi
+
+  SwaggerSpecFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.swagger.handler
+      CodeUri: .
+      Events:
+        GetSwagger:
+          Type: Api
+          Properties:
+            Path: /swagger
+            Method: get
+            RestApiId: !Ref DroneInspectionApi
+
+  CreateInspectionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.create_inspection.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DroneInspectionTable
+      Events:
+        PostInspection:
+          Type: Api
+          Properties:
+            Path: /inspections
+            Method: post
+            RestApiId: !Ref DroneInspectionApi
+
+  ListInspectionsByWarehouseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.list_inspections_by_warehouse.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DroneInspectionTable
+      Events:
+        GetWarehouseInspections:
+          Type: Api
+          Properties:
+            Path: /warehouses/{warehouseId}/inspections
+            Method: get
+            RestApiId: !Ref DroneInspectionApi
+
+  ListInspectionsByDroneFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.list_inspections_by_drone.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DroneInspectionTable
+      Events:
+        GetDroneInspections:
+          Type: Api
+          Properties:
+            Path: /drones/{droneId}/inspections
+            Method: get
+            RestApiId: !Ref DroneInspectionApi
+
+  GenerateUploadUrlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.generate_upload_url.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DroneInspectionTable
+        - S3CrudPolicy:
+            BucketName: !Ref S3ImageBucket
+      Events:
+        PostUploadUrl:
+          Type: Api
+          Properties:
+            Path: /inspections/{inspectionId}/upload-url
+            Method: post
+            RestApiId: !Ref DroneInspectionApi
+
+  ListImagesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.list_images.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DroneInspectionTable
+      Events:
+        GetImages:
+          Type: Api
+          Properties:
+            Path: /inspections/{inspectionId}/images
+            Method: get
+            RestApiId: !Ref DroneInspectionApi
+
+Outputs:
+  ApiUrl:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${DroneInspectionApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}"
+  DynamoDBTableName:
+    Description: "DynamoDB table name"
+    Value: !Ref DroneInspectionTable
+  S3BucketName:
+    Description: "S3 image storage bucket"
+    Value: !Ref S3ImageBucket

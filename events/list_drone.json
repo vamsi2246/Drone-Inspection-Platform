@@ -1,0 +1,17 @@
+{
+  "body": null,
+  "resource": "/drones/{droneId}/inspections",
+  "path": "/drones/DRN-99999999-4444-4444-4444-121212121212/inspections",
+  "httpMethod": "GET",
+  "headers": {},
+  "queryStringParameters": {
+    "limit": "5",
+    "sortOrder": "asc"
+  },
+  "pathParameters": {
+    "droneId": "DRN-99999999-4444-4444-4444-121212121212"
+  },
+  "requestContext": {
+    "requestId": "test-request-id"
+  }
+}

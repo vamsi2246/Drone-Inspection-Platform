@@ -1,0 +1,12 @@
+{
+  "body": null,
+  "resource": "/health",
+  "path": "/health",
+  "httpMethod": "GET",
+  "headers": {},
+  "queryStringParameters": null,
+  "pathParameters": null,
+  "requestContext": {
+    "requestId": "test-request-id"
+  }
+}

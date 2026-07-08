@@ -1,0 +1,16 @@
+{
+  "body": "{\"contentType\": \"image/png\", \"fileName\": \"roof_crack.png\"}",
+  "resource": "/inspections/{inspectionId}/upload-url",
+  "path": "/inspections/INS-11111111-2222-3333-4444-555555555555/upload-url",
+  "httpMethod": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "queryStringParameters": null,
+  "pathParameters": {
+    "inspectionId": "INS-11111111-2222-3333-4444-555555555555"
+  },
+  "requestContext": {
+    "requestId": "test-request-id"
+  }
+}
